@@ -1,33 +1,49 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WORLD PEOPLE</title>
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: #101522;
   color: white;
 }
+
 header {
   padding: 18px;
   text-align: center;
   background: #17243b;
   font-size: 23px;
   font-weight: bold;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
+
 header span { color: #39c9a5; }
-.feed { padding: 20px; text-align: center; }
+
+#content {
+  padding: 20px;
+  padding-bottom: 100px;
+}
+
 .welcome {
-  margin-top: 45px;
+  margin-top: 25px;
   font-size: 27px;
   font-weight: bold;
+  text-align: center;
 }
-p { color: #b8c3d4; }
+
+p {
+  color: #b8c3d4;
+}
+
 button {
   border: 0;
   padding: 12px;
@@ -37,62 +53,346 @@ button {
   color: white;
   font-weight: bold;
 }
+
+.post-box {
+  background: #17243b;
+  padding: 16px;
+  border-radius: 15px;
+  margin-top: 25px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 100px;
+  resize: none;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+  font-size: 16px;
+}
+
+input[type="file"] {
+  margin: 12px 0;
+  width: 100%;
+}
+
+.post {
+  background: #17243b;
+  padding: 16px;
+  border-radius: 15px;
+  margin-top: 20px;
+}
+
+.post img {
+  width: 100%;
+  border-radius: 12px;
+  margin-top: 10px;
+}
+
+.post-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.post-actions button {
+  background: #263653;
+}
+
 nav {
   position: fixed;
   bottom: 0;
+  left: 0;
   width: 100%;
   display: flex;
   justify-content: space-around;
-  padding: 14px 3px;
+  padding: 10px 3px;
   background: #17243b;
+  z-index: 20;
 }
+
 nav button {
   background: transparent;
   font-size: 12px;
   padding: 8px 3px;
 }
-nav button.active { color: #39c9a5; }
-#content { padding-bottom: 100px; }
+
+nav button.active {
+  color: #39c9a5;
+}
+
 .light {
   background: #f4f6fa;
   color: #17243b;
 }
-.light header, .light nav { background: white; }
+
+.light header,
+.light nav,
+.light .post-box,
+.light .post {
+  background: white;
+}
+
+.light p {
+  color: #555;
+}
+
+.light .post-actions button {
+  background: #e8edf5;
+  color: #17243b;
+}
 </style>
 </head>
+
 <body>
 
-<header>🌍 WORLD <span>PEOPLE</span></header>
+<header>
+  🌍 WORLD <span>PEOPLE</span>
+</header>
 
-<div id="content" class="feed">
-  <div class="welcome">Welcome to WORLD PEOPLE!</div>
-  <p>One World, One People.</p>
-  <p>Connect with people around the world.</p>
-  <button onclick="alert('Post feature coming soon!')">
-    + Create Post
-  </button>
-  <br><br>
-  <button onclick="toggleTheme()">Change Theme</button>
+<div id="content">
+
+  <div class="welcome">
+    Welcome to WORLD PEOPLE!
+  </div>
+
+  <p style="text-align:center;">
+    One World, One People.
+  </p>
+
+  <div class="post-box">
+
+    <h3>Create a Post 📝</h3>
+
+    <textarea id="postText"
+      placeholder="What's on your mind?"></textarea>
+
+    <input
+      type="file"
+      id="postImage"
+      accept="image/*">
+
+    <button onclick="createPost()">
+      + Publish Post
+    </button>
+
+  </div>
+
+  <div id="posts"></div>
+
 </div>
 
 <nav>
-  <button class="active" onclick="showPage('Home',this)">🏠<br>Home</button>
-  <button onclick="showPage('Friends',this)">👥<br>Friends</button>
-  <button onclick="showPage('Create Post',this)">➕<br>Post</button>
-  <button onclick="showPage('Chat',this)">💬<br>Chat</button>
-  <button onclick="showPage('Profile',this)">👤<br>Profile</button>
+
+  <button class="active"
+    onclick="showPage('Home',this)">
+    🏠<br>Home
+  </button>
+
+  <button
+    onclick="showPage('Friends',this)">
+    👥<br>Friends
+  </button>
+
+  <button
+    onclick="showPage('Create Post',this)">
+    ➕<br>Post
+  </button>
+
+  <button
+    onclick="showPage('Chat',this)">
+    💬<br>Chat
+  </button>
+
+  <button
+    onclick="showPage('Profile',this)">
+    👤<br>Profile
+  </button>
+
 </nav>
 
 <script>
-function showPage(name,button) {
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  button.classList.add('active');
-  document.getElementById('content').innerHTML =
-    '<div class="welcome">'+name+'</div><p>WORLD PEOPLE 🌍</p>';
+
+function createPost() {
+
+  const text =
+    document.getElementById("postText").value.trim();
+
+  const image =
+    document.getElementById("postImage").files[0];
+
+  if (!text && !image) {
+    alert("Please write something or choose a photo.");
+    return;
+  }
+
+  const post = document.createElement("div");
+  post.className = "post";
+
+  const time = new Date().toLocaleString();
+
+  post.innerHTML = `
+    <strong>🌍 World People User</strong>
+    <small style="display:block;color:#8e9ab0;margin-top:5px;">
+      ${time}
+    </small>
+
+    ${text ? `<p>${escapeHTML(text)}</p>` : ""}
+
+    <div class="image-area"></div>
+
+    <div class="post-actions">
+      <button onclick="likePost(this)">
+        ❤️ Like
+      </button>
+
+      <button onclick="commentPost()">
+        💬 Comment
+      </button>
+
+      <button onclick="sharePost()">
+        ↗️ Share
+      </button>
+    </div>
+  `;
+
+  const imageArea = post.querySelector(".image-area");
+
+  if (image) {
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+
+      const img = document.createElement("img");
+
+      img.src = e.target.result;
+
+      imageArea.appendChild(img);
+    };
+
+    reader.readAsDataURL(image);
+  }
+
+  document
+    .getElementById("posts")
+    .prepend(post);
+
+  document.getElementById("postText").value = "";
+
+  document.getElementById("postImage").value = "";
 }
+
+
+function likePost(button) {
+
+  if (button.dataset.liked === "true") {
+
+    button.innerHTML = "❤️ Like";
+
+    button.dataset.liked = "false";
+
+  } else {
+
+    button.innerHTML = "💚 Liked";
+
+    button.dataset.liked = "true";
+  }
+}
+
+
+function commentPost() {
+
+  const comment =
+    prompt("Write your comment:");
+
+  if (comment) {
+
+    alert("Comment added: " + comment);
+  }
+}
+
+
+function sharePost() {
+
+  alert("Share feature will be connected later.");
+}
+
+
+function escapeHTML(text) {
+
+  const div = document.createElement("div");
+
+  div.textContent = text;
+
+  return div.innerHTML;
+}
+
+
+function showPage(name, button) {
+
+  document
+    .querySelectorAll("nav button")
+    .forEach(b => b.classList.remove("active"));
+
+  button.classList.add("active");
+
+  if (name === "Home") {
+
+    document.getElementById("content").innerHTML = `
+      <div class="welcome">
+        Welcome to WORLD PEOPLE! 🌍
+      </div>
+
+      <p style="text-align:center;">
+        One World, One People.
+      </p>
+
+      <div class="post-box">
+
+        <h3>Create a Post 📝</h3>
+
+        <textarea id="postText"
+          placeholder="What's on your mind?"></textarea>
+
+        <input
+          type="file"
+          id="postImage"
+          accept="image/*">
+
+        <button onclick="createPost()">
+          + Publish Post
+        </button>
+
+      </div>
+
+      <div id="posts"></div>
+    `;
+
+  } else {
+
+    document.getElementById("content").innerHTML = `
+      <div class="welcome">
+        ${name}
+      </div>
+
+      <p style="text-align:center;">
+        WORLD PEOPLE 🌍
+      </p>
+
+      <p style="text-align:center;">
+        ${name} feature will be developed next.
+      </p>
+    `;
+  }
+}
+
+
 function toggleTheme() {
-  document.body.classList.toggle('light');
+  document.body.classList.toggle("light");
 }
+
 </script>
 
 </body>
